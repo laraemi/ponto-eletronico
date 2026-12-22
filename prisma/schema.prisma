@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Perfil {
+  FUNCIONARIO
+  GESTOR
+  RH
+  ADMIN
+}
+
+/// Cliente do sistema. Todo dado pertence a uma organização e nunca é visto por outra.
+model Organizacao {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  nome        String
+  fusoHorario String              @default("America/Sao_Paulo")
+  criadoEm    DateTime            @default(now()) @db.Timestamptz(3)
+  empresas    Empresa[]
+  usuarios    Usuario[]
+  permissoes  PermissaoPerfil[]
+  auditoria   RegistroAuditoria[]
+}
+
+model Empresa {
+  id               String            @id @default(uuid(7)) @db.Uuid
+  organizacaoId    String            @db.Uuid
+  organizacao      Organizacao       @relation(fields: [organizacaoId], references: [id], onDelete: Restrict)
+  razaoSocial      String
+  cnpj             String
+  ativo            Boolean           @default(true)
+  criadoEm         DateTime          @default(now()) @db.Timestamptz(3)
+  estabelecimentos Estabelecimento[]
+
+  @@unique([organizacaoId, cnpj])
+}
+
+model Estabelecimento {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  empresaId String   @db.Uuid
+  empresa   Empresa  @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  nome      String
+  cnpj      String
+  municipio String
+  uf        String   @db.Char(2)
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([empresaId])
+}
+
+model Usuario {
+  id                String               @id @default(uuid(7)) @db.Uuid
+  organizacaoId     String               @db.Uuid
+  organizacao       Organizacao          @relation(fields: [organizacaoId], references: [id], onDelete: Restrict)
+  nome              String
+  /// Sempre em minúsculas.
+  email             String               @unique
+  senhaHash         String
+  perfil            Perfil
+  ativo             Boolean              @default(true)
+  trocarSenha       Boolean              @default(false)
+  tentativas        Int                  @default(0)
+  bloqueadoAte      DateTime?            @db.Timestamptz(3)
+  /// Segredo do aplicativo autenticador, cifrado com AES-256-GCM.
+  totpSegredo       String?
+  totpAtivadoEm     DateTime?            @db.Timestamptz(3)
+  /// Impede usar o mesmo código duas vezes.
+  totpUltimoPasso   Int                  @default(0)
+  criadoEm          DateTime             @default(now()) @db.Timestamptz(3)
+  atualizadoEm      DateTime             @updatedAt @db.Timestamptz(3)
+  sessoes           Sessao[]
+  codigos           CodigoRecuperacao[]
+  tokensRedefinicao TokenRedefinicao[]
+  auditoria         RegistroAuditoria[]
+
+  @@index([organizacaoId, nome])
+}
+
+model Sessao {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  usuarioId      String    @db.Uuid
+  usuario        Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  /// Só o SHA-256 do token fica no banco.
+  tokenHash      String    @unique
+  segundoFatorEm DateTime? @db.Timestamptz(3)
+  criadoEm       DateTime  @default(now()) @db.Timestamptz(3)
+  ultimoUsoEm    DateTime  @default(now()) @db.Timestamptz(3)
+  expiraEm       DateTime  @db.Timestamptz(3)
+  ip             String?
+  navegador      String?
+
+  @@index([usuarioId])
+}
+
+model CodigoRecuperacao {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  usuarioId  String    @db.Uuid
+  usuario    Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  codigoHash String
+  usadoEm    DateTime? @db.Timestamptz(3)
+
+  @@unique([usuarioId, codigoHash])
+}
+
+model TokenRedefinicao {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  usuarioId String    @db.Uuid
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  tokenHash String    @unique
+  criadoEm  DateTime  @default(now()) @db.Timestamptz(3)
+  expiraEm  DateTime  @db.Timestamptz(3)
+  usadoEm   DateTime? @db.Timestamptz(3)
+
+  @@index([usuarioId])
+}
+
+/// Guarda apenas o que a organização mudou em relação ao padrão do sistema.
+model PermissaoPerfil {
+  organizacaoId String      @db.Uuid
+  organizacao   Organizacao @relation(fields: [organizacaoId], references: [id], onDelete: Restrict)
+  perfil        Perfil
+  permissao     String
+  concedida     Boolean
+
+  @@id([organizacaoId, perfil, permissao])
+}
+
+/// Somente inserção: o banco recusa alteração e exclusão (ver a migração).
+model RegistroAuditoria {
+  id            BigInt       @id @default(autoincrement())
+  organizacaoId String?      @db.Uuid
+  organizacao   Organizacao? @relation(fields: [organizacaoId], references: [id], onDelete: Restrict)
+  usuarioId     String?      @db.Uuid
+  usuario       Usuario?     @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  autorNome     String?
+  acao          String
+  entidade      String?
+  entidadeId    String?
+  detalhes      Json?
+  ip            String?
+  navegador     String?
+  criadoEm      DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([organizacaoId, id(sort: Desc)])
+}
