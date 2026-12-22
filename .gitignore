@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.pgdata/
+.pgdata.log
+.pgsenha.tmp
+.env
+.env.*
+!.env.example
+src/generated/
+storage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+*.log

@@ -1,0 +1,52 @@
+{
+  "name": "ponto-eletronico",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "preparar": "node scripts/preparar.mjs",
+    "dev": "node scripts/banco.mjs iniciar && next dev -H localhost",
+    "build": "next build",
+    "start": "node scripts/banco.mjs iniciar && next start -H localhost",
+    "banco:parar": "node scripts/banco.mjs parar",
+    "codigo": "tsx scripts/codigo.ts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node scripts/preparar.mjs --teste && node scripts/testar.mjs run",
+    "test:telas": "node scripts/preparar.mjs --teste && next build && playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "lucide-react": "^1.95.0",
+    "next": "^16.5.3",
+    "next-themes": "^0.4.6",
+    "otpauth": "^9.6.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^18.0.10",
+    "embedded-postgres": "^18.7.0-beta.19",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

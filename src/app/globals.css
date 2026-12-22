@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --fundo: #f4f6f5; --superficie: #ffffff; --suave: #eaefed; --borda: #d8e0dd;
+  --texto: #14211f; --apagado: #53635f; --marca: #0b6b63; --marca-forte: #08534d; --sobre-marca: #ffffff;
+  --perigo: #b3261e; --perigo-fundo: #fcecea; --sucesso: #146c43; --sucesso-fundo: #e5f4ec; --campo: #84938f;
+  color-scheme: light;
+}
+.dark {
+  --fundo: #0d1413; --superficie: #151e1c; --suave: #1e2a27; --borda: #2b3a36;
+  --texto: #e8efed; --apagado: #9fb0ab; --marca: #4fc9ba; --marca-forte: #77dacd; --sobre-marca: #06211e;
+  --perigo: #ffb4ab; --perigo-fundo: #3a1a17; --sucesso: #7fd9a8; --sucesso-fundo: #143324; --campo: #70827d;
+  color-scheme: dark;
+}
+@theme inline {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-fundo: var(--fundo); --color-superficie: var(--superficie); --color-suave: var(--suave); --color-borda: var(--borda);
+  --color-texto: var(--texto); --color-apagado: var(--apagado); --color-marca: var(--marca); --color-marca-forte: var(--marca-forte);
+  --color-sobre-marca: var(--sobre-marca); --color-perigo: var(--perigo); --color-perigo-fundo: var(--perigo-fundo);
+  --color-sucesso: var(--sucesso); --color-sucesso-fundo: var(--sucesso-fundo);
+}
+@layer base {
+  body { @apply bg-fundo text-texto font-sans antialiased; }
+  h1 { @apply text-2xl font-bold tracking-tight; }
+  h2 { @apply text-base font-bold; }
+  :focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+  button:not(:disabled), summary { cursor: pointer; }
+}
+@layer components {
+  .cartao { @apply rounded-2xl border border-borda bg-superficie p-5 sm:p-6; }
+  .campo { @apply mt-1.5 block w-full rounded-lg bg-superficie px-3 py-2.5 text-base sm:text-sm; border: 1px solid var(--campo); }
+  .botao { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:opacity-60; }
+  .botao-principal { @apply bg-marca text-sobre-marca hover:bg-marca-forte; }
+  .botao-secundario { @apply border border-borda bg-superficie hover:bg-suave; }
+  .link { @apply font-semibold text-marca underline-offset-4 hover:underline; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
